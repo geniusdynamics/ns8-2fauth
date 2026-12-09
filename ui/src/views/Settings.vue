@@ -132,6 +132,35 @@
               }}</template>
             </NsToggle>
             <template v-if="enableSso">
+              <NsComboBox
+                v-model="ssoProvider"
+                :title="$t('settings.sso_provider')"
+                :label="$t('settings.sso_select_provider')"
+                :options="ssoProviderOptions"
+                :invalid-message="$t(error.sso_provider)"
+                :disabled="isFormDisabled"
+                class="mg-bottom maxwidth"
+                @change="ssoDomain = ''"
+                ref="sso_provider"
+              />
+              <NsComboBox
+                v-if="ssoProvider"
+                v-model="ssoDomain"
+                :title="$t('settings.sso_domain')"
+                :label="$t('settings.sso_select_domain')"
+                :options="ssoDomainOptions"
+                :invalid-message="$t(error.sso_domain)"
+                :disabled="isFormDisabled"
+                class="mg-bottom maxwidth"
+                ref="sso_domain"
+              />
+              <NsInlineNotification
+                v-if="ssoProvider"
+                kind="info"
+                :title="$t('settings.sso_provider_fills_openid')"
+                :showCloseButton="false"
+                class="maxwidth mg-bottom"
+              />
               <NsToggle
                 value="useSsoOnly"
                 :label="$t('settings.use_sso_only')"
@@ -393,6 +422,9 @@ export default {
       useSsoOnly: false,
       keepSsoRegistrationEnabled: false,
       appSettingsSource: "saved",
+      ssoProvider: "",
+      ssoDomain: "",
+      ssoProviders: [],
       openidClientId: "",
       openidClientSecret: "",
       openidClientSecretSet: false,
@@ -419,6 +451,8 @@ export default {
         enable_sso: "",
         use_sso_only: "",
         keep_sso_registration_enabled: "",
+        sso_provider: "",
+        sso_domain: "",
         openid_client_id: "",
         openid_client_secret: "",
         openid_authorize_url: "",
@@ -434,6 +468,31 @@ export default {
     ...mapState(["instanceName", "core", "appName"]),
     isFormDisabled() {
       return this.loading.getConfiguration || this.loading.configureModule;
+    },
+    ssoProviderOptions() {
+      return this.ssoProviders.map((provider) => ({
+        name: provider.module,
+        label: `${provider.label} (${provider.module})`,
+        value: provider.id,
+      }));
+    },
+    selectedSsoProvider() {
+      return this.ssoProviders.find(
+        (provider) => provider.id === this.ssoProvider
+      );
+    },
+    ssoDomainOptions() {
+      const domains = this.selectedSsoProvider
+        ? [...this.selectedSsoProvider.domains]
+        : [];
+      if (this.ssoDomain && !domains.includes(this.ssoDomain)) {
+        domains.push(this.ssoDomain);
+      }
+      return domains.map((domain) => ({
+        name: domain,
+        label: domain,
+        value: domain,
+      }));
     },
   },
   created() {
@@ -508,6 +567,9 @@ export default {
       this.useSsoOnly = !!config.use_sso_only;
       this.keepSsoRegistrationEnabled = !!config.keep_sso_registration_enabled;
       this.appSettingsSource = config.app_settings_source || "saved";
+      this.ssoProvider = config.sso_provider || "";
+      this.ssoDomain = config.sso_domain || "";
+      this.ssoProviders = config.sso_providers || [];
       this.openidClientId = config.openid_client_id || "";
       this.openidClientSecret = "";
       this.openidClientSecretSet = !!config.openid_client_secret_set;
@@ -554,6 +616,14 @@ export default {
         if (UNSAFE_CHARS.test(value)) {
           setError(field, "settings.unsafe_chars");
         }
+      }
+      if (this.ssoProvider && !this.ssoDomain) {
+        this.error.sso_domain = "common.required";
+        isValidationOk = false;
+      }
+      if (this.ssoProvider && !this.isHttpToHttpsEnabled) {
+        this.error.sso_provider = "settings.sso_https_required";
+        isValidationOk = false;
       }
       if (this.openidClientId) {
         const urls = {
@@ -644,6 +714,8 @@ export default {
             enable_sso: this.enableSso,
             use_sso_only: this.enableSso && this.useSsoOnly,
             keep_sso_registration_enabled: this.keepSsoRegistrationEnabled,
+            sso_provider: this.ssoProvider,
+            sso_domain: this.ssoProvider ? this.ssoDomain : "",
             openid_client_id: this.openidClientId,
             // empty keeps the saved secret
             openid_client_secret: this.openidClientId

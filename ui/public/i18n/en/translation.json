@@ -91,7 +91,13 @@
     "openid_token_url_pattern": "Must be a URL starting with https:// or http://",
     "openid_userinfo_url_pattern": "Must be a URL starting with https:// or http://",
     "openid_client_secret_pattern": "Line breaks are not allowed",
-    "github_client_secret_pattern": "Line breaks are not allowed"
+    "github_client_secret_pattern": "Line breaks are not allowed",
+    "sso_provider": "NS8 identity provider",
+    "sso_select_provider": "Select an NS8 provider (optional)",
+    "sso_domain": "NS8 user domain",
+    "sso_select_domain": "Select the domain to sign in with",
+    "sso_provider_fills_openid": "The OpenID endpoints and client are filled automatically from the selected NS8 provider. Clear the provider to set them by hand.",
+    "sso_https_required": "Force HTTPS before using an NS8 identity provider"
   },
   "about": {
     "title": "About"

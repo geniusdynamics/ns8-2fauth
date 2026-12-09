@@ -23,8 +23,18 @@ import agent
 
 sys.path.insert(0, os.path.join(os.environ["AGENT_INSTALL_DIR"], "pypkg"))
 import twofauth_conf  # noqa: E402
+import twofauth_sso  # noqa: E402
 
 data = json.load(sys.stdin)
+
+# Optional NS8-native SSO: an IdP module selected in the UI registers this
+# module as an OIDC client and provides the OPENID_* endpoints. It wins over
+# the manual OpenID fields, which stay usable without a provider.
+sso = twofauth_sso.resolve(data, apply=True)
+if sso.get("openid"):
+    data = dict(data)
+    data.update(sso["openid"])
+
 current = twofauth_conf.read_fields(os.environ)
 
 # Non-secret settings
@@ -66,3 +76,6 @@ twofauth_conf.write_secrets(secrets)
 environ = agent.read_envfile("environment")
 environ["TRAEFIK_HOST"] = data["host"]
 twofauth_conf.write_app_env(environ)
+
+# Saved last, so a failed registration is retried on the next save
+twofauth_sso.store(sso)

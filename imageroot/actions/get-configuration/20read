@@ -16,6 +16,7 @@ import json
 
 sys.path.insert(0, os.path.join(os.environ["AGENT_INSTALL_DIR"], "pypkg"))
 import twofauth_conf  # noqa: E402
+import twofauth_sso  # noqa: E402
 
 config = {}
 
@@ -24,6 +25,14 @@ config["http2https"] = os.getenv("TRAEFIK_HTTP2HTTPS", "True").lower() == "true"
 config["lets_encrypt"] = os.getenv("TRAEFIK_LETS_ENCRYPT", "False").lower() == "true"
 
 config.update(twofauth_conf.read_fields(os.environ))
+
+# The NS8-native SSO choice and the providers that can be selected now.
+# Never the client secret.
+sso = twofauth_sso.public()
+config["sso_provider"] = sso["provider"]
+config["sso_domain"] = sso["domain"]
+config["sso_issuer"] = sso["issuer"]
+config["sso_providers"] = twofauth_sso.providers()
 config["user_preferences"] = twofauth_conf.read_user_preferences(os.environ)
 
 secrets = twofauth_conf.read_secrets()
