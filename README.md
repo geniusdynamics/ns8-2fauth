@@ -4,7 +4,7 @@ NethServer 8 module for [2FAuth](https://docs.2fauth.app/), a web app to
 manage Two-Factor Authentication (2FA) accounts and generate their security
 codes.
 
-Current 2FAuth version: **9.0.1** (image `docker.io/2fauth/2fauth:9.0.1`).
+Current 2FAuth version: **9.0.1** (image `2fauth/2fauth:9.1.0`).
 
 ## Install
 
