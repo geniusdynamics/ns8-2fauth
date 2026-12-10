@@ -18,7 +18,7 @@ reponame="2fauth"
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
 # renovate: datasource=docker packageName=docker.io/2fauth/2fauth
-TWOFAUTH_VERSION=9.0.1
+TWOFAUTH_VERSION=9.1.0
 # Create a new empty container image
 container=$(buildah from scratch)
 
