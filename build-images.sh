@@ -18,7 +18,7 @@ reponame="2fauth"
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
 # renovate: datasource=docker packageName=docker.io/2fauth/2fauth
-TWOFAUTH_VERSION=9.0.1
+TWOFAUTH_VERSION=9.1.0
 # Create a new empty container image
 container=$(buildah from scratch)
 
@@ -47,7 +47,7 @@ buildah add "${container}" ui/dist /ui
 # rootfull=0 === rootless container
 # tcp-ports-demand=1 number of tcp Port to reserve , 1 is the minimum, can be udp or tcp
 buildah config --entrypoint=/ \
-	--label="org.nethserver.authorizations=traefik@node:routeadm" \
+	--label="org.nethserver.authorizations=traefik@node:routeadm cluster:accountconsumer idp@any:clientadm keycloak@any:clientadm lemonldapng@any:clientadm" \
 	--label="org.nethserver.tcp-ports-demand=1" \
 	--label="org.nethserver.rootfull=0" \
 	--label="org.nethserver.min-core=3.0.0" \

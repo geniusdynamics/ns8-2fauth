@@ -4,7 +4,9 @@ NethServer 8 module for [2FAuth](https://docs.2fauth.app/), a web app to
 manage Two-Factor Authentication (2FA) accounts and generate their security
 codes.
 
-Current 2FAuth version: **9.0.1** (image `2fauth/2fauth:9.1.0`).
+
+Current 2FAuth version: **9.1.0** (image `docker.io/2fauth/2fauth:9.1.0`).
+
 
 ## Install
 
@@ -71,6 +73,27 @@ changes from the last one the module applied, so a change made in the Admin
 panel survives a save of unrelated fields. `get-configuration` reads their
 live values from the running 2FAuth (`"app_settings_source": "live"`), or
 returns the last applied values when 2FAuth is not running (`"saved"`).
+
+### NS8 identity provider (optional)
+
+Instead of filling the OpenID fields by hand, select an NS8 identity provider
+(`ns8-idp`, Keycloak, LemonLDAP::NG, ...) and a user domain in the Settings
+page. The module then:
+
+- registers itself as an OIDC client on the provider (the standard
+  `register-client` action, redirect URI
+  `https://<host>/socialite/callback/openid`) and binds the domain;
+- reads the provider's discovery document and fills `OPENID_AUTHORIZE_URL`,
+  `OPENID_TOKEN_URL`, `OPENID_USERINFO_URL` and `OPENID_CLIENT_ID`;
+- stores the client secret in `state/passwords.env` (0600), like a manual one;
+- refreshes the registration on the provider's `service-oidc-changed` event.
+
+It requires HTTPS (`http2https: true`). `get-configuration` returns the
+selected `sso_provider` / `sso_domain` and the available `sso_providers`
+(never a secret). Clearing the provider keeps the manual OpenID fields
+usable. The relevant authorizations are declared in `build-images.sh`:
+`cluster:accountconsumer idp@any:clientadm keycloak@any:clientadm
+lemonldapng@any:clientadm`.
 
 ### SSO callback URLs
 
@@ -189,7 +212,7 @@ imported.
 api-cli run update-module --data '{"module_url":"ghcr.io/geniusdynamics/2fauth:latest","instances":["2fauth1"],"force":true}'
 ```
 
-### Upgrade notes: 2FAuth 8.0.3 to 9.0.1
+### Upgrade notes: 2FAuth 8.0.3 to 9.1.0
 
 - 2FAuth 9 keeps PHP 8.4, Laravel 13, port 8000, the `/2fauth` data volume
   and every environment variable of 8.0.3. Database migrations now run at

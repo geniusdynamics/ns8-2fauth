@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+# The NS8 identity provider changed (address, issuer or domain): refresh the
+# registered OIDC client. configure-module re-registers only when the issuer,
+# the domain or the host actually changed, and restarts the application.
+
+import json
+import os
+import sys
+
+import agent
+
+sys.path.insert(0, os.path.join(os.environ["AGENT_INSTALL_DIR"], "pypkg"))
+import twofauth_sso  # noqa: E402
+
+json.load(sys.stdin)
+
+saved = twofauth_sso.load()
+if not saved["enabled"] or not saved["provider"]:
+    sys.exit(0)
+
+res = agent.tasks.run(
+    agent_id=os.environ["AGENT_ID"],
+    action="configure-module",
+    data={
+        "host": os.environ["TRAEFIK_HOST"],
+        "http2https": os.environ.get("TRAEFIK_HTTP2HTTPS") == "True",
+        "lets_encrypt": os.environ.get("TRAEFIK_LETS_ENCRYPT") == "True",
+        "enable_sso": True,
+        "sso_provider": saved["provider"],
+        "sso_domain": saved["domain"],
+    },
+    extra={"isNotificationHidden": True},
+)
+if res.get("exit_code") != 0:
+    print(agent.SD_ERR
+          + f"cannot refresh the single sign-on configuration: {res.get('output')}",
+          file=sys.stderr)
+    sys.exit(1)
