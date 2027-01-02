@@ -25,7 +25,7 @@ container=$(buildah from scratch)
 # Reuse existing nodebuilder-2fauth container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-2fauth; then
 	echo "Pulling NodeJS runtime..."
-	buildah from --name nodebuilder-2fauth -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.0-slim
+	buildah from --name nodebuilder-2fauth -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.1-slim
 	buildah run nodebuilder-2fauth sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
